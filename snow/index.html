@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>今晚有雪 · 圣诞邀请函</title>
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08152a;color:#fff3d5;text-align:center;font:17px/1.65 "Songti SC",STKaiti,serif;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden}
+body::before{content:'';position:fixed;inset:-8%;background:var(--cover,radial-gradient(#284261,#061121)) center/cover;filter:blur(26px);opacity:.36;z-index:-2}
+#card{position:relative;display:grid;place-items:center;width:min(100vw,65.5vh);width:min(100vw,65.5dvh);aspect-ratio:2/3;background:var(--cover,none) center/cover;container-type:inline-size}
+#status{padding:22px}#symbol{font-size:40px;color:#ffdeb0}p{margin:.6em auto}
+.ready #status{position:absolute;top:64.5%;left:44.2%;width:39%;height:23.8%;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#6a2d12;font-size:4cqw;padding:0;line-height:1.3;font-weight:600}
+.ready #symbol{font-size:6cqw;color:#9b2518}
+.ready #card{box-shadow:0 12px 70px #020918aa}
+progress{display:block;appearance:none;border:none;width:70%;height:5px;background:#e4c795;border-radius:8px;overflow:hidden;margin:.5em auto}
+progress::-webkit-progress-bar{background:#e4c795}progress::-webkit-progress-value{background:#9f2b1b;border-radius:10px}
+button{font:inherit;border:1px solid #edca87;border-radius:30px;padding:.4em 1em;background:#8b211a;color:#ffedcd;cursor:pointer}
+[hidden]{display:none}
+</style></head>
+<body><div id="card"><div id="status" aria-live="polite"><div id="symbol">❄</div><p id="statusText">正在拆信…</p><progress hidden max="100" value="0"></progress><button hidden onclick="location.reload()">重试</button></div></div>
+<script>
+(async()=>{
+ const note=document.querySelector('#statusText'),bar=document.querySelector('progress')
+ const secret=location.hash.slice(1)
+ if(!/^[A-Za-z0-9_-]{43}$/.test(secret)){note.textContent='请用收到的完整邀请链接打开小屋。';return}
+ if(!window.crypto?.subtle){note.textContent='请用系统浏览器打开完整邀请链接。';return}
+ const meta={"sizes":[1151292,140587,95044,206685,73211,155486,83303,1496535,1814047,1681897,3061261,93208,3021522,106336],"mimes":["image/jpeg","image/jpeg","image/jpeg","image/jpeg","image/jpeg","image/jpeg","image/jpeg","image/png","image/png","image/png","image/png","image/webp","image/png","image/webp"],"sets":[[["6f53d26a1364ff435ed9d7.bin",1151320]],[["e5a91cb5f3d4cef0897f6f.bin",1500028],["e55c9ca5855a809e8eebaf.bin",1500028],["8c0c501b743ab6ff293c00.bin",1500028],["a5a9dbb83bebf4b8f120ed.bin",1500028],["1ff682a6f2fa55597e9e84.bin",1500028],["a861a58941c6b62edf3319.bin",1500028],["44081992052951030410f9.bin",1500028],["b4d07d3d33964121fa307a.bin",1500028],["23f5ccaffa13e8b8f592a8.bin",771330]],[["2e6c7fdfe156fa529ab356.bin",1500028],["a9ee59f3e80f6de6ebc68c.bin",1500028],["559c07e21907077c550993.bin",1500028],["e6f739688f30ce7605420f.bin",1500028],["51d40da6ad14ae4617c254.bin",1500028],["6df7607ece977d5094545a.bin",1500028],["8ec3c90b0d1566360671be.bin",1500028],["01891b7bb1b605ce34a662.bin",469493]],[["064f979026bf2e5b5341cd.bin",1500028],["d3a1d6288ebc5397ebf28f.bin",1500028],["347328ebe05e277619c4c7.bin",1500028],["0cceef495ec625ce28ac87.bin",1500028],["c8293ad2d85b228eb8ad33.bin",1500028],["be8c48afa832291111a89f.bin",503135]],[["9f9745eb9da5be724402f4.bin",1500028],["156361c8d0d9c128fd1f4d.bin",1500028],["7b82de109f7aac6111c6d9.bin",1500028],["51ce1d2d23f04dddefd4b0.bin",1500028],["3a9ebb8d72fe41fe26998f.bin",1500028],["f95085937ed0d47a4026e7.bin",1500028],["e1aebddc655f3016867e27.bin",1500028],["0f8687cc4d749bf185f529.bin",1144361]]]}
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+ const blobURL=(parts,type)=>URL.createObjectURL(new Blob(parts,{type}))
+ let loaded=0, total=meta.sets.slice(0,3).flat().reduce((a,b)=>a+b[1],0)
+ async function part([name,size],first){
+  for(let i=0;i<3;i++){
+   const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),45000)
+   try{
+    const res=await fetch('./'+name,{signal:abort.signal,cache:i?'reload':'default',credentials:'omit'})
+    if(!res.ok)throw Error('network')
+    const bytes=new Uint8Array(await res.arrayBuffer())
+    if(bytes.length!==size)throw Error('incomplete')
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12))
+    if(first){loaded+=size;const n=Math.floor(100*loaded/total);bar.value=n;note.textContent='小屋点灯中 '+n+'%'}
+    return plain
+   }catch(e){if(i===2||e.name==='OperationError')throw e}
+   finally{clearTimeout(timeout)}
+  }
+ }
+ async function get(index){
+  const set=meta.sets[index],out=[]
+  let next=0
+  await Promise.all(Array.from({length:Math.min(4,set.length)},async()=>{
+   while(next<set.length){const j=next++;out[j]=await part(set[j],index<3)}
+  }))
+  return out
+ }
+ try{
+  const cover=blobURL(await get(0),meta.mimes[0])
+  document.body.style.setProperty('--cover','url('+cover+')')
+  document.body.classList.add('ready');bar.hidden=false
+  const [scene,day]=await Promise.all([get(1),get(2)])
+  const pack=new Blob(scene),urls=[cover]
+  let off=0
+  for(let i=1;i<meta.sizes.length;i++){
+   urls.push(URL.createObjectURL(pack.slice(off,off+meta.sizes[i],meta.mimes[i])))
+   off+=meta.sizes[i]
+  }
+  const page=(await pack.slice(off).text()).replace(/@ASSET(\d+)@/g,(_,i)=>urls[i])
+  const songs={}
+  window.snowDefault=blobURL(day,'audio/mpeg')
+  window.snowTrack=i=>songs[i]||(songs[i]=get(i===0?3:4).then(parts=>blobURL(parts,'audio/mpeg')).catch(e=>{delete songs[i];throw e}))
+  document.open();document.write(page);document.close()
+ }catch(e){
+  bar.hidden=true
+  note.textContent=e.name==='OperationError'?'请检查邀请链接是否完整。':'雪太大了，没能打开小屋。'
+  document.querySelector('button').hidden=false
+ }
+})()
+</script></body></html>
